@@ -1,0 +1,24 @@
+[project]
+name = "info-segugio"
+version = "0.1.0"
+description = "Agente di ricerca web iterativa Info Segugio"
+authors = [
+    {name = "Samuele Roda Prosperi",email = "rodaprosperi01@gmail.com"}
+]
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "chainlit (>=2.12.0,<3.0.0)",
+    "openai (>=3.66.0,<4.0.0)",
+    "tavily-python (>=0.8.5,<0.9.0)",
+    "grpcio (==1.68.1)",
+    "opentelemetry-sdk (<1.39)",
+    "python-dotenv (>=1.2.4,<2.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{include = "info_segugio"}]
