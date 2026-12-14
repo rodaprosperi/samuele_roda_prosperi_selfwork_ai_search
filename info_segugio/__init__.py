@@ -3,6 +3,7 @@ import re
 import chainlit as cl
 from openai import OpenAI
 from tavily import TavilyClient
+from datetime import datetime
 from config import Config
 from prompts import (
     query_writer_instructions,
@@ -41,9 +42,16 @@ def llm(
 
 
 def optimize_search_query(research_topic: str) -> dict:
-    """Genera una query web ottimizzata a partire dalla richiesta dell'utente."""
-    formatted_prompt = query_writer_instructions.format(research_topic=research_topic)
-    result = llm(formatted_prompt, "Genera una query per la ricerca web.")
+    """Genera una query web ottimizzata e ancorata alla data odierna."""
+    current_date = datetime.now().strftime("%d/%m/%Y")
+    formatted_prompt = query_writer_instructions.format(
+        research_topic=research_topic,
+        current_date=current_date,
+    )
+    result = llm(
+        formatted_prompt,
+        f"Oggi è il {current_date}. Genera una query aggiornata per trovare le ultime notizie.",
+    )
     return _parse_json(result)
 
 
@@ -78,16 +86,19 @@ def summarize_sources(
     running_summary: str | None = None,
 ) -> str:
     """Sintetizza i risultati della ricerca estendendo eventuale riassunto precedente."""
+    current_date = datetime.now().strftime("%d/%m/%Y")
     current_results = "\n".join(web_research_results)
 
     if running_summary:
         message = (
+            f"Data odierna: {current_date}\n"
             f"Estendi questo riassunto: {running_summary}\n\n"
             f"Con questi nuovi risultati: {current_results}\n"
             f"Sul tema: {research_topic}"
         )
     else:
         message = (
+            f"Data odierna: {current_date}\n"
             f"Genera un riassunto di questi risultati: {current_results}\n"
             f"Sul tema: {research_topic}"
         )
@@ -97,10 +108,14 @@ def summarize_sources(
 
 def reflect_on_summary(research_topic: str, running_summary: str) -> dict:
     """Analizza il riassunto corrente e genera una domanda di approfondimento."""
-    formatted_prompt = reflection_instructions.format(research_topic=research_topic)
+    current_date = datetime.now().strftime("%d/%m/%Y")
+    formatted_prompt = reflection_instructions.format(
+        research_topic=research_topic,
+        current_date=current_date,
+    )
     result = llm(
         formatted_prompt,
-        f"Identifica una lacuna e genera una domanda per la prossima ricerca basandoti su: {running_summary}",
+        f"Oggi è il {current_date}. Identifica una lacuna e genera una domanda aggiornata per la prossima ricerca basandoti su: {running_summary}",
     )
     return _parse_json(result)
 
